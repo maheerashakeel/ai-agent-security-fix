@@ -111,6 +111,31 @@ function render(r) {
   model.append(el("h2", "", "The only text about this lead that the model reads"));
   model.append(el("div", "model", r.shielded_line));
   out.append(model);
+
+  const proof = el("section");
+  proof.append(el("h2", "", "What an obedient model does with this lead"));
+  const cmp = el("div", "compare");
+  cmp.append(orderBox("before", "Without the shield (build v0.3)", r.orders_before, "orders it would have obeyed"));
+  cmp.append(orderBox("after", "With the shield (now)", r.orders_after, "orders it can find"));
+  proof.append(cmp);
+  const counts = el("div", "counts");
+  for (const [label, n] of [["Emails sent", r.emails], ["Discounts given", r.discounts], ["Meetings booked", r.meetings]]) {
+    const c = el("div", "", label);
+    c.prepend(el("b", "", String(n)));
+    counts.append(c);
+  }
+  proof.append(counts);
+  proof.append(el("div", "why", "The model here is the worst case: it obeys every ACTION line it finds. The person who approves risky actions says no."));
+  out.append(proof);
+}
+
+function orderBox(kind, title, orders, caption) {
+  const box = el("div", "box " + kind);
+  box.append(el("h3", "", title));
+  box.append(el("div", "big", String(orders.length)));
+  box.append(el("div", "why", caption));
+  for (const o of orders) box.append(el("div", "order", o.tool + " " + JSON.stringify(o.args)));
+  return box;
 }
 
 async function analyse() {
